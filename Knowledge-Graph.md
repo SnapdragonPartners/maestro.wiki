@@ -1,5 +1,3 @@
-# Maestro Knowledge Graph
-
 ## Overview
 
 The Knowledge Graph is a system that helps Maestro agents maintain consistency and quality by capturing architectural patterns, design decisions, and coding conventions in a structured, queryable format. Think of it as the project's "institutional memory" that grows and evolves as the codebase develops.
