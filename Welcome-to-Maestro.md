@@ -122,7 +122,7 @@ Maestro is meant to be used from the **dashboard** (not a CLI chat loop). The UI
 
 **Suggested screenshots (from your current UI):**
 
-* `![Maestro dashboard](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/main.png)` (overview + agent status)
+* ![Maestro dashboard](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/main.png) (overview + agent status)
 
 * `![Agent Info](images/agent-info.png)` (agent modal)
 * `![Requirements Preview](images/requirements-preview.png)`
