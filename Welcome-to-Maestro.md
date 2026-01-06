@@ -1,6 +1,8 @@
 # Welcome to Maestro
 
-Maestro is a **web-based, multi-agent app development tool** that helps you build and evolve production-quality software with far less day-to-day human babysitting than typical “chat-with-a-coder” tools. You describe what you want (or upload a requirements doc). Maestro turns that into an engineering plan, runs parallel implementation work in isolated containers, enforces reviews and tests, and keeps a durable record of what happened so the next change doesn’t start from zero. 
+Maestro is a tool for building production quality apps with AI-based speed and efficiency. More precisely, it's a **highly-opinionated multi-agent app development and orchestration tool** that emulates the workflow of high-functioning human development teams using AI agents.
+
+With Maestro, you describe what you want in an interview (or upload a requirements doc). Maestro turns that into requirements and then an engineering plan, runs parallel implementation work in isolated containers, enforces reviews and tests, and keeps a durable record of what happened so the next change doesn’t start from zero. 
 
 If you’ve ever used an AI coding assistant and thought:
 
@@ -8,8 +10,12 @@ If you’ve ever used an AI coding assistant and thought:
 * “It’s rewriting code that was already fine.”
 * “It made a big change without checking tests.”
 * “It lost the thread halfway through and started improvising.”
+* "It keeps repeating the same mistake..."
+* "How do I get my agents to coordinate without trampling each other?"
+* "How do I ensure consistency with a big crew of agents?"
+* "How do I stop the agent cutting corners and skipping steps?"
 
-…you already understand the problem Maestro is trying to solve. The trick is not getting code out of an LLM. The trick is getting **reliable software development** out of an LLM, over and over, on a real codebase, without turning you into the full-time supervisor.
+…you already understand some of the problems Maestro is trying to solve. The trick is not getting code out of an LLM. The trick is getting **reliable software development** out of many LLMs, over and over, on a real codebase, without turning you into the full-time supervisor.
 
 That’s what Maestro is for.
 
@@ -36,14 +42,14 @@ Maestro’s answer is: don’t fight those dynamics with more prompting. **Chang
 
 Maestro splits responsibility across roles:
 
-* A **PM** to gather and refine requirements with you.
+* A **PM** (Product Manager) to gather and refine requirements with you.
 * An **Architect** to turn requirements into stories, coordinate work, answer questions, and perform reviews/merges.
 * Multiple **Coders** that implement stories in parallel, each in its own isolated environment.
-* A dedicated **Hotfix** coder for urgent “bypass the queue” changes. 
+* One or more dedicated **Hotfix** coders for urgent “bypass the queue” changes. 
 
 This is not a metaphor layer or a cute naming scheme. It’s a workflow boundary. The boundaries do real work.
 
-And importantly: **the number of coders is not the point.** Maestro can run multiple coders in parallel (default is 3), and coders terminate after finishing so resources are freed.  In practice you can scale coders upward; the main bottleneck is usually the singleton Architect and/or API throughput. That’s a good bottleneck to have, because it’s exactly where “team-like” review and coordination should live.
+And importantly: **you can always add coders.** Maestro can run multiple coders in parallel (default is 3 and it has been tested with 10 agents.) Idle agents use virtually no resources so there's no hard limit - you can spin up a thousand if you want to. The practical limit on the number of agents is derived from (a) how easy the requirements are to break into stories that can be developed in parallel and (b) the load on the singleton Architect which is reviewing work. For most workloads, 3-10 coders is probably a good balance.
 
 ---
 
@@ -59,9 +65,10 @@ Many agent tools are effectively “a UI into the LLM.” Maestro is not. Maestr
 This is why Maestro can confidently say things like:
 
 * A coder **must** submit a plan and get it approved (unless the work is an express hotfix).
-* Work happens in **containers** and can be rebuilt.
+* Work happens in **containers** and is confined there.
 * Reviews happen through explicit approval types, including plan, code review, completion, and even budget review. 
 * If external services go down, agents can **suspend** and later resume without losing state. 
+* Automated tests and linting **must** pass before code review.
 * If Maestro restarts, it resumes because work is persisted in SQLite. 
 
 Those are software guarantees, not prompt wishes.
@@ -73,14 +80,14 @@ Those are software guarantees, not prompt wishes.
 ### Maestro is
 
 * A **single-user** tool that gives you “a whole team” worth of parallelism and discipline.
-* A **web UI-first** experience. You run Maestro, open the dashboard, and work through the PM and system panels. 
+* A **web UI-first** experience. You run Maestro, open the dashboard, and work through the PM chat and system panels not the CLI. 
 * An orchestrator that turns your requirements into stories, dispatches them, and enforces a workflow: spec → stories → planning → coding → review → merge. 
 * A system that tracks and displays the things you actually care about: stories, tool use, messages, token/cost/time, test results, and more. 
 * A system with built-in “institutional memory” via a documentation/knowledge graph, so the team doesn’t relearn the same rules every story. 
 
 ### Maestro is not
 
-* A toy REPL for rapid prompt-driven prototyping.
+* A toy for rapid prompt-driven prototyping.
 * A “watch me type code” assistant that expects you to guide every keystroke.
 * A replacement for engineering judgment. Maestro reduces repetitive overhead and catches a lot of problems early, but you still own what ships.
 
@@ -121,8 +128,6 @@ Maestro is meant to be used from the **dashboard** (not a CLI chat loop). The UI
 * `![Stories View](images/stories.png)`
 * `![Demo Mode](images/demo-mode.png)`
 
-(You can drop those in later—this doc is written assuming those are present.)
-
 ---
 
 ## The simple picture (with the important missing parts)
@@ -142,7 +147,7 @@ Here’s the high-level flow, with the pieces that matter in practice: requireme
 │  - Produces a requirements doc you can preview                      │
 │  - Submits to Architect for approval                                │
 └───────────────────────────────┬───────────────────────────────────┘
-                                │ REQUEST: ApprovalTypeSpec
+                                │ Submit requirements
                                 ▼
 ┌───────────────────────────────────────────────────────────────────┐
 │                      Architect (singleton)                         │
@@ -312,8 +317,8 @@ Even a great model has consistent blind spots. If you use the same model to impl
 
 Maestro is designed so you can:
 
-* Use a long-context, high-reasoning model for the Architect (planning, coordination, review).
-* Use a faster, coding-optimized model for Coders (implementation).
+* Use a long-context, high-reasoning model (and higher temperature) for the Architect (planning, coordination, review).
+* Use a faster, coding-optimized model (and lower temperature) for Coders (implementation).
 * Use different providers entirely, if you want.
 
 This can be both a **quality improvement** and a **cost optimization**, because you’re not paying “reasoning model prices” for the act of writing boilerplate or plumbing code.
