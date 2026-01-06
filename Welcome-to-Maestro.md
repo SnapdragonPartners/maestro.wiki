@@ -120,7 +120,7 @@ Maestro is meant to be used from the **dashboard** (not a CLI chat loop). The UI
 * Inspect logs and metrics
 * Cancel/restart runs when needed 
 
-* ![Maestro dashboard](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/main.png) (overview + agent status)
+![Maestro dashboard](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/main.png) (overview + agent status)
 
 * `![Agent Info](images/agent-info.png)` (agent modal)
 * `![Requirements Preview](images/requirements-preview.png)`
@@ -194,6 +194,8 @@ A few details worth calling out:
 
 The PM is the user-facing interface. It gathers requirements through an interview, generates a requirements/spec document, lets you preview it, then submits it to the Architect for review. 
 
+![Requirements](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/requirements.png) 
+
 A key detail: the PM has an explicit state machine, including a preview step so you can see what’s about to be submitted. 
 
 In practice, this is where Maestro starts to feel different than “chat with a model”:
@@ -206,6 +208,8 @@ In practice, this is where Maestro starts to feel different than “chat with a 
 ### Architect: the coordination and quality spine
 
 The Architect is the **singleton** that makes Maestro behave like an actual team instead of a pile of concurrent code generators.
+
+![Stories](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/stories.png)
 
 Architect responsibilities include:
 
@@ -377,6 +381,8 @@ The canonical loop is:
 6. Approved PRs merge 
 
 ### Demo mode (UAT without leaving the dashboard)
+
+![Demo mode](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/demo_mode.png)
 
 Demo mode runs your application so you can interact with it. It builds inside the dev container, starts the app, provides a URL, shows logs, and detects when the demo is outdated. 
 
