@@ -1,334 +1,477 @@
 # Welcome to Maestro
 
-## What the Heck is Maestro?
+Maestro is a **web-based, multi-agent app development tool** that helps you build and evolve production-quality software with far less day-to-day human babysitting than typical “chat-with-a-coder” tools. You describe what you want (or upload a requirements doc). Maestro turns that into an engineering plan, runs parallel implementation work in isolated containers, enforces reviews and tests, and keeps a durable record of what happened so the next change doesn’t start from zero. 
 
-Maestro is a multi-agent AI coding orchestrator built in Go. It coordinates between an Architect agent and multiple Coder agents to process development specifications and implement code changes—systematically, with approval gates, in isolated containers.
+If you’ve ever used an AI coding assistant and thought:
 
-<!-- TODO: One-paragraph elevator pitch. What problem does it solve? Who is it for? -->
+* “This is fast… but it’s drifting.”
+* “It’s rewriting code that was already fine.”
+* “It made a big change without checking tests.”
+* “It lost the thread halfway through and started improvising.”
 
-If Gas Town is a chaotic factory floor where superintelligent chimpanzees sling fish into barrels at terrifying speed, Maestro is an engineering firm where every blueprint gets reviewed, every change gets tested, and nobody ships to production without sign-off.
+…you already understand the problem Maestro is trying to solve. The trick is not getting code out of an LLM. The trick is getting **reliable software development** out of an LLM, over and over, on a real codebase, without turning you into the full-time supervisor.
 
-Gas Town optimizes for **throughput**. Maestro optimizes for **correctness**.
-
-<!-- TODO: Add your own framing here -->
-
----
-
-## Who Should Use Maestro?
-
-<!-- TODO: Define your target user. What stage are they at? What problems are they facing? -->
-
-Maestro is designed for:
-
-- [ ] <!-- Fill in: team size, experience level, use case -->
-- [ ] <!-- Fill in: what kind of projects -->
-- [ ] <!-- Fill in: what they're trying to achieve -->
+That’s what Maestro is for.
 
 ---
 
-## Who Should NOT Use Maestro?
+## The big idea: structure AI like a high-performing dev team
 
-<!-- TODO: Be honest about limitations and who this isn't for -->
+Maestro is built around a simple (and very practical) observation:
 
-Do not use Maestro if:
+> LLMs are trained on human work. They tend to reproduce human work patterns—good and bad. If you want consistent results, you’ll get farther by structuring the work like the best engineering teams do, not by asking one “super developer” agent to do everything.
 
-- [ ] <!-- Fill in: wrong fit scenarios -->
-- [ ] <!-- Fill in: prerequisites they need -->
-- [ ] <!-- Fill in: deal-breakers -->
+### The “lone wolf” failure mode
 
----
+Most CLI-style agent tools feel like pairing with a single very fast developer. That can be great for quick prototypes. But for production work, the “lone wolf” pattern has predictable failure modes:
 
-## The Cast of Characters
+* **No separation of duties.** The same agent that writes code also “reviews” it. Human teams don’t do this for a reason.
+* **Inconsistent process.** It might run tests today and skip them tomorrow. It might follow the project’s patterns in one file and ignore them in the next.
+* **Context drift.** A single agent carries requirements, design, implementation details, and review concerns in one rolling conversation. As context grows, earlier constraints turn into vibes.
+* **Coordination problems.** Even when an agent is capable, it can’t reliably coordinate parallel work without a workflow spine.
 
-Maestro has three agent roles that work together:
+Maestro’s answer is: don’t fight those dynamics with more prompting. **Change the shape of the work.**
 
-### The Architect (o3/Gemini)
+### Maestro emulates the parts of a real team that matter
 
-<!-- TODO: Expand on the Architect's role, personality, responsibilities -->
+Maestro splits responsibility across roles:
 
-The Architect is the coordinator. It:
-- Parses specifications into stories
-- Dispatches work to Coders
-- Answers technical questions (QUESTION → ANSWER)
-- Reviews code submissions (REQUEST → RESULT)
-- Manages the story queue and dependencies
+* A **PM** to gather and refine requirements with you.
+* An **Architect** to turn requirements into stories, coordinate work, answer questions, and perform reviews/merges.
+* Multiple **Coders** that implement stories in parallel, each in its own isolated environment.
+* A dedicated **Hotfix** coder for urgent “bypass the queue” changes. 
 
-The Architect runs on a reasoning model (o3 or Gemini) optimized for planning and review, not raw coding speed.
+This is not a metaphor layer or a cute naming scheme. It’s a workflow boundary. The boundaries do real work.
 
-### The Coders (Claude)
-
-<!-- TODO: Expand on the Coder's role, workflow, capabilities -->
-
-Coders are the implementers. Each Coder:
-- Receives a story assignment from the Architect
-- Plans the implementation
-- Writes code using MCP tools in an isolated container
-- Runs tests and formatting
-- Requests approval when done
-
-Coders run on Claude (Opus/Sonnet), optimized for code generation and tool use.
-
-### The PM (Bootstrap Agent)
-
-<!-- TODO: Expand on PM role if applicable, or remove if not user-facing -->
-
-The PM handles project bootstrap—initial setup, spec review, configuration. It's the first agent you talk to when starting a new project.
+And importantly: **the number of coders is not the point.** Maestro can run multiple coders in parallel (default is 3), and coders terminate after finishing so resources are freed.  In practice you can scale coders upward; the main bottleneck is usually the singleton Architect and/or API throughput. That’s a good bottleneck to have, because it’s exactly where “team-like” review and coordination should live.
 
 ---
 
-## Core Concepts
+## Let AI be AI, and let software be software
 
-### Stories: The Unit of Work
+Another core idea behind Maestro is that AI and software are good at different things:
 
-<!-- TODO: Explain what a story is, how they're structured, dependencies -->
+* **AI is great at** reasoning, translating intent into code, writing text, exploring options, and filling in implementation details.
+* **Software is great at** state, rigor, repeatability, orchestration, and enforcing constraints.
 
-In Maestro, all work is expressed as **stories**. A story is:
-- A self-contained unit of implementation
-- Has a title, description, and acceptance criteria
-- May depend on other stories
-- Assigned to exactly one Coder at a time
+Many agent tools are effectively “a UI into the LLM.” Maestro is not. Maestro is an orchestrator: it uses deterministic workflow, state machines, persistence, containers, and a dispatcher to turn probabilistic model output into repeatable engineering work.
 
-Stories flow through states: `new → pending → dispatched → planning → coding → testing → done`
+This is why Maestro can confidently say things like:
 
-### The Message Protocol
+* A coder **must** submit a plan and get it approved (unless the work is an express hotfix).
+* Work happens in **containers** and can be rebuilt.
+* Reviews happen through explicit approval types, including plan, code review, completion, and even budget review. 
+* If external services go down, agents can **suspend** and later resume without losing state. 
+* If Maestro restarts, it resumes because work is persisted in SQLite. 
 
-<!-- TODO: Explain the typed message system -->
+Those are software guarantees, not prompt wishes.
 
-Agents communicate through a typed message protocol:
+---
 
-| Message Type | Direction | Purpose |
-|-------------|-----------|---------|
-| TASK | Architect → Coder | "Here's your story assignment" |
-| QUESTION | Coder → Architect | "I need clarification on X" |
-| ANSWER | Architect → Coder | "Here's how to handle X" |
-| REQUEST | Coder → Architect | "Please review my code" |
-| RESULT | Architect → Coder | "Approved" or "Revise this..." |
+## What Maestro is (and what it’s not)
 
-### State Machines: Structured Workflows
+### Maestro is
 
-<!-- TODO: Explain the state machine approach -->
+* A **single-user** tool that gives you “a whole team” worth of parallelism and discipline.
+* A **web UI-first** experience. You run Maestro, open the dashboard, and work through the PM and system panels. 
+* An orchestrator that turns your requirements into stories, dispatches them, and enforces a workflow: spec → stories → planning → coding → review → merge. 
+* A system that tracks and displays the things you actually care about: stories, tool use, messages, token/cost/time, test results, and more. 
+* A system with built-in “institutional memory” via a documentation/knowledge graph, so the team doesn’t relearn the same rules every story. 
 
-Unlike Gas Town's free-form molecules, Maestro uses explicit state machines:
+### Maestro is not
+
+* A toy REPL for rapid prompt-driven prototyping.
+* A “watch me type code” assistant that expects you to guide every keystroke.
+* A replacement for engineering judgment. Maestro reduces repetitive overhead and catches a lot of problems early, but you still own what ships.
+
+---
+
+## Who should use Maestro?
+
+### You should try Maestro if…
+
+* You want to build software with AI *without* accepting “it’ll be messy.”
+* You like the speed of AI agents but want outcomes that feel more like a real engineering process: plans, tests, reviews, merges, documentation.
+* You want parallel implementation across multiple work streams, with coordination and dependency management.
+* You want something you can run locally today, but that is conceptually aligned with “run unattended / run in the cloud.”
+
+### You might not want Maestro if…
+
+* You only want hands-on, interactive prototyping and you enjoy steering every line.
+* You want maximum configurability over workflow. Maestro is intentionally opinionated in the service of reliability.
+
+---
+
+## The Web UI: one place to run the whole system
+
+Maestro is meant to be used from the **dashboard** (not a CLI chat loop). The UI is where you:
+
+* Start a PM interview or upload requirements
+* Preview what will be submitted for development
+* Launch demos for user acceptance testing
+* Watch agents move through states
+* Inspect logs and metrics
+* Cancel/restart runs when needed 
+
+**Suggested screenshots (from your current UI):**
+
+* `![Maestro Dashboard](images/maestro-dashboard.png)` (overview + agent status)
+* `![Agent Info](images/agent-info.png)` (agent modal)
+* `![Requirements Preview](images/requirements-preview.png)`
+* `![Stories View](images/stories.png)`
+* `![Demo Mode](images/demo-mode.png)`
+
+(You can drop those in later—this doc is written assuming those are present.)
+
+---
+
+## The simple picture (with the important missing parts)
+
+Here’s the high-level flow, with the pieces that matter in practice: requirements, dispatcher, hotfix, and the documentation database (lightweight RAG).
 
 ```
-Coder State Machine:
-SETUP → PLANNING → CODING → TESTING → AWAIT_APPROVAL → DONE
-           ↑                    │
-           └────────────────────┘ (test failures)
+┌───────────────────────────────────────────────────────────────────┐
+│                              You                                  │
+│                   (requirements + feedback)                        │
+└───────────────────────────────┬───────────────────────────────────┘
+                                │
+                                ▼
+┌───────────────────────────────────────────────────────────────────┐
+│                           PM (Web UI)                              │
+│  - Interview or upload requirements                                │
+│  - Produces a requirements doc you can preview                      │
+│  - Submits to Architect for approval                                │
+└───────────────────────────────┬───────────────────────────────────┘
+                                │ REQUEST: ApprovalTypeSpec
+                                ▼
+┌───────────────────────────────────────────────────────────────────┐
+│                      Architect (singleton)                         │
+│  - Reviews requirements                                             │
+│  - Generates stories + dependencies                                 │
+│  - Dispatches work, answers questions, reviews code, merges          │
+│                                                                     │
+│  Uses documentation database / knowledge graph:                      │
+│   - .maestro/knowledge.dot (source-of-truth graph)                   │
+│   - SQLite FTS index + “knowledge packs”                             │
+└───────────────┬───────────────────────┬────────────────────────────┘
+                │                       │
+                │                       │
+                ▼                       ▼
+     ┌───────────────────┐    ┌───────────────────────────────────┐
+     │     Dispatcher     │    │   Hotfix lane (bypass dispatcher) │
+     │ (stories + deps)   │    │  dedicated hotfix-001 coder       │
+     └─────────┬──────────┘    └───────────────────────────────────┘
+               │
+      Story ready? assign to coder
+               │
+               ▼
+┌───────────────────────────────────────────────────────────────────┐
+│                           Coders (N)                               │
+│  - Plan → Coding → Testing → Request review → PR → Merge            │
+│  - Each coder runs in its own Docker container and git clone         │
+│  - Coders terminate after finishing (low idle overhead)              │
+└───────────────────────────────────────────────────────────────────┘
 ```
 
-Each state has:
-- Entry conditions
-- Allowed actions (tools, messages)
-- Exit conditions
-- Typed results
+A few details worth calling out:
 
-### Containers: Isolated Execution
-
-<!-- TODO: Explain the three-container model -->
-
-Maestro runs code in Docker containers with a three-container model:
-
-1. **Safe Container**: Bootstrap/fallback environment. Never modified.
-2. **Target Container**: Project-specific dev environment. Where Coders normally work.
-3. **Test Container**: Temporary validation. Throwaway.
-
-This isolation means a Coder can't accidentally trash the system—worst case, we rebuild the container.
-
-### The Toolloop: Type-Safe LLM Interaction
-
-<!-- TODO: Explain toolloop pattern briefly -->
-
-All agent work runs through the **toolloop**—a generic, type-safe abstraction for LLM tool-calling:
-
-```
-Loop:
-  1. Send messages to LLM
-  2. LLM returns tool calls
-  3. Execute tools, collect results
-  4. Check: are we done? (CheckTerminal)
-  5. If done: extract typed result (ExtractResult)
-  6. If not: add results to context, repeat
-```
-
-This ensures every agent workflow produces structured, validated output.
+* The Architect is a singleton by design (coordination + review). 
+* Stories are assigned via a **dispatcher** (not just a queue) as dependencies unlock and coders become available. 
+* Hotfix requests can bypass the normal development flow and route to a dedicated `hotfix-001` coder. 
+* The documentation database isn’t a bolt-on. It’s an explicit part of how the system maintains consistency. 
 
 ---
 
-## The Philosophy
+## The cast: what each role does (in more detail)
 
-<!-- TODO: Articulate your design philosophy -->
+### PM (Product Manager): requirements in, clarity out
 
-### Correctness Over Velocity
+The PM is the user-facing interface. It gathers requirements through an interview, generates a requirements/spec document, lets you preview it, then submits it to the Architect for review. 
 
-<!-- TODO: Expand -->
+A key detail: the PM has an explicit state machine, including a preview step so you can see what’s about to be submitted. 
 
-Maestro assumes you'd rather ship one thing correctly than ten things broken. Every code change goes through:
-- Planning review
-- Implementation
-- Automated testing
-- Architect approval
+In practice, this is where Maestro starts to feel different than “chat with a model”:
 
-### Approval Gates Are Features, Not Bugs
+* The PM can ask clarification questions.
+* It can read your existing codebase when helpful.
+* It can stop and wait for you.
+* It can generate a structured requirements document and route it through a real approval workflow. 
 
-<!-- TODO: Expand -->
+### Architect: the coordination and quality spine
 
-The QUESTION/ANSWER and REQUEST/RESULT cycles aren't overhead—they're the point. They create checkpoints where humans (or the Architect) can catch mistakes before they propagate.
+The Architect is the **singleton** that makes Maestro behave like an actual team instead of a pile of concurrent code generators.
 
-### Structured > Chaotic
+Architect responsibilities include:
 
-<!-- TODO: Expand -->
+* Reviewing PM submissions (spec review)
+* Generating stories + dependencies
+* Dispatching ready work to coders
+* Handling coder questions
+* Running code review cycles and merging approved work 
 
-State machines, typed messages, explicit workflows. These constraints make the system predictable and debuggable. You always know what state an agent is in and what it's allowed to do next.
+The Architect explicitly processes multiple request types, including spec review, plan approval, iterative code review, completion approval, and budget review. 
 
-### Isolation Enables Trust
+That “budget review” detail matters: it’s one of the knobs for managing Architect load. You can reduce Architect interrupts (and increase parallel coder throughput) by changing how often coders need budget increases and intermediate reviews—without abandoning the core discipline of separation of duties.
 
-<!-- TODO: Expand -->
+### Coders: parallel implementation with guardrails
 
-Because Coders run in containers with limited blast radius, you can let them work autonomously. The system is designed so that agent mistakes are recoverable.
+Coders implement stories. They run in Docker containers, with their own git clone, and work on one story at a time. Maestro supports multiple coders in parallel (default 3), and coders terminate completely after finishing. 
 
----
+That design has two benefits:
 
-## How It Works (The 10,000-Foot View)
+1. **Parallelism** when you have independent stories.
+2. **Low idle overhead** because coders don’t sit around burning containers when there’s no work.
 
-<!-- TODO: Add architecture diagram reference -->
+### Hotfix: urgent work without breaking the team flow
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         Human                                │
-│                    (You, the Developer)                      │
-└─────────────────────────┬───────────────────────────────────┘
-                          │ Spec / Chat / Escalations
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                       Architect                              │
-│            (Coordinator: o3/Gemini reasoning model)          │
-│  • Parses specs → stories                                    │
-│  • Dispatches work                                           │
-│  • Answers questions                                         │
-│  • Reviews code                                              │
-└───────────┬─────────────┬─────────────┬─────────────────────┘
-            │             │             │
-     TASK   │      TASK   │      TASK   │
-            ▼             ▼             ▼
-      ┌──────────┐  ┌──────────┐  ┌──────────┐
-      │ Coder 1  │  │ Coder 2  │  │ Coder 3  │
-      │ (Claude) │  │ (Claude) │  │ (Claude) │
-      └────┬─────┘  └────┬─────┘  └────┬─────┘
-           │             │             │
-           ▼             ▼             ▼
-      ┌──────────┐  ┌──────────┐  ┌──────────┐
-      │Container │  │Container │  │Container │
-      │(isolated)│  │(isolated)│  │(isolated)│
-      └──────────┘  └──────────┘  └──────────┘
-```
+Hotfix mode exists because real engineering teams have urgent work. Maestro models that.
+
+Hotfix mode:
+
+* Routes urgent work to a dedicated `hotfix-001` coder
+* Skips the planning phase for simple fixes
+* Lets the main development dispatcher keep moving 
+
+This is deliberately analogous to “live site” vs “feature team” rotation in real orgs. 
 
 ---
 
-## A Day in the Life
+## The unit of work: stories, dependencies, and dispatch
 
-<!-- TODO: Describe a typical workflow -->
+Maestro doesn’t ask coders to “build the feature.” It asks them to implement **stories**.
 
-### 1. You Write a Spec
+A story is a discrete chunk of work with:
 
-<!-- TODO: What does a spec look like? -->
+* A clear task description
+* Acceptance criteria
+* (Often) dependencies on other stories
+* A lifecycle from assignment → plan → code → tests → review → merge
 
-### 2. Architect Generates Stories
+The Architect generates stories from requirements and loads them into the system, then transitions into dispatching so stories can be assigned as coders become available. 
 
-<!-- TODO: How does breakdown work? -->
+### Why stories matter (beyond project management)
 
-### 3. Coders Implement in Parallel
+Stories solve a few AI-specific problems:
 
-<!-- TODO: What happens during coding? -->
-
-### 4. Reviews and Iteration
-
-<!-- TODO: Describe the approval loop -->
-
-### 5. Code Lands
-
-<!-- TODO: What's the end state? -->
+* They bound context. A coder can focus on one coherent unit instead of an entire product vision.
+* They make reviews meaningful. The Architect can compare code against explicit acceptance criteria.
+* They enable parallelism. Dependencies make it safe to run multiple coders without stepping on each other.
 
 ---
 
-## Getting Started
+## The dispatcher: concurrency without chaos
 
-<!-- TODO: Installation and quickstart -->
+The Architect includes a **DISPATCHING** phase that loads stories, checks dependencies, and assigns ready stories to coder agents. 
 
-### Prerequisites
+This is where Maestro differs sharply from “run N agents and hope.” In Maestro:
 
-- [ ] Go 1.21+
-- [ ] Docker
-- [ ] API keys: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` (and/or `GOOGLE_GENAI_API_KEY`)
+* Dependencies constrain what can run.
+* Story completion happens after successful merge, not just “LGTM.” 
+* Merge conflicts route back to coders for resolution. 
 
-### Installation
-
-```bash
-# TODO: Add installation commands
-```
-
-### Your First Project
-
-```bash
-# TODO: Add quickstart commands
-```
+That last point sounds mundane, but it’s the difference between a demo and an engineering system.
 
 ---
 
-## Key Differences from Gas Town
+## Reviews are the feature: plans, code review, completion, merge
 
-<!-- TODO: Brief comparison, link to full comparison doc -->
+Maestro’s philosophy is that correctness and maintainability beat raw output volume. That philosophy shows up as explicit approval types and review flow.
 
-| Aspect | Gas Town | Maestro |
-|--------|----------|---------|
-| Philosophy | Throughput, chaos tolerance | Correctness, structured workflows |
-| Agent count | 20-30 parallel | Architect + N Coders (typically 3-5) |
-| Work unit | Beads/Molecules | Stories with state machines |
-| Recovery model | Agent self-heals (GUPP) | Orchestrator-driven redispatch |
-| UI | tmux | WebUI + logs |
-| Data plane | Git (Beads) | SQLite + Git |
+The Architect’s request handling includes:
 
-For detailed comparison, see [Gas Town Comparison](./GAS_TOWN_COMPARISON.md).
+* **ApprovalTypePlan**: coder plan approval
+* **ApprovalTypeCode**: iterative code review
+* **ApprovalTypeCompletion**: story completion approval
+* **ApprovalTypeBudgetReview**: budget increase request
+* **ApprovalTypeSpec**: PM requirements review + story generation 
 
----
+### Why plan approval exists
 
-## Learn More
+Plan approval is a cheap way to catch expensive mistakes early:
 
-<!-- TODO: Add links to other docs -->
+* Wrong approach
+* Misunderstood requirement
+* Missed dependency
+* “This will touch the wrong subsystem”
 
-- [CLAUDE.md](../CLAUDE.md) - Detailed technical reference
-- [Architecture Decision Records](./adr/) - Why we built it this way
-- [Testing Strategy](./TESTING_STRATEGY.md) - How we test
-- [Chat System](./MAESTRO_CHAT_SPEC.md) - Real-time collaboration
+If you’ve ever watched an agent confidently implement the wrong thing for 20 minutes, you already know why this matters.
 
----
+### Why merge is owned by the Architect
 
-## FAQ
+Maestro explicitly keeps the Architect from writing code and makes it responsible for merges. The docs call this out plainly: the Architect exists to enforce discipline and prevent “coders reviewing their own work.” 
 
-<!-- TODO: Add common questions -->
-
-### Why Go?
-
-<!-- TODO: Answer -->
-
-### Why not just use Claude Code directly?
-
-<!-- TODO: Answer -->
-
-### How does this compare to [other tool]?
-
-<!-- TODO: Answer -->
-
-### Can I use this with my existing codebase?
-
-<!-- TODO: Answer -->
+That separation is one of the strongest reliability multipliers in the whole system.
 
 ---
 
-## Acknowledgments
+## Heterogeneous models: use the right brain for the job
 
-<!-- TODO: Credits, inspirations, contributors -->
+One of Maestro’s most important (and most pragmatic) ideas is: **don’t use the same model for everything.**
+
+Even a great model has consistent blind spots. If you use the same model to implement, reason, and review, you often get the same mistake three times.
+
+Maestro is designed so you can:
+
+* Use a long-context, high-reasoning model for the Architect (planning, coordination, review).
+* Use a faster, coding-optimized model for Coders (implementation).
+* Use different providers entirely, if you want.
+
+This can be both a **quality improvement** and a **cost optimization**, because you’re not paying “reasoning model prices” for the act of writing boilerplate or plumbing code.
+
+Maestro explicitly supports configuration for different models in different modes (including airplane mode with Ollama), e.g. separate `coder_model`, `architect_model`, and `pm_model`. 
+
+And Maestro supports “bring your own agent” as well: you can embed Claude Code as a coder implementation while Maestro handles orchestration and signaling. 
 
 ---
 
-*Last updated: January 2026*
+## Containers and isolation: trust comes from blast radius control
+
+Coders always run in Docker containers; this is non-optional. 
+
+Isolation gives you:
+
+* Reproducibility
+* Controlled environments
+* A straightforward recovery path when something goes sideways (“rebuild container” is not a disaster)
+
+Maestro also takes security posture seriously for a local single-user tool: agents run as a non-privileged user with hardening like read-only root filesystem and no-new-privileges. 
+
+---
+
+## Documentation as institutional memory: the knowledge graph + lightweight RAG
+
+Maestro includes a knowledge graph system that captures architectural patterns, design decisions, and conventions. It lives in `.maestro/knowledge.dot` and is used to build “knowledge packs” for coders during planning. 
+
+Concretely:
+
+* The graph is stored in your repo as DOT.
+* Maestro indexes it (SQLite FTS).
+* When a coder starts a story, Maestro extracts key terms and retrieves a focused pack of related patterns.
+* The Architect reviews whether the implementation follows the patterns and validates updates. 
+
+This is one of the main ways Maestro avoids the “every story is day one” problem.
+
+And it’s not fragile: if knowledge retrieval fails, Maestro logs and continues (knowledge is helpful, not required). 
+
+---
+
+## Modes: development, demo, hotfix, maintenance, airplane
+
+Maestro isn’t just “code generation.” Real software work includes validation, maintenance, urgent fixes, and sometimes offline constraints. Maestro models those explicitly.
+
+### Development mode
+
+The canonical loop is:
+
+1. PM gathers requirements and generates a detailed spec
+2. Architect breaks it into stories
+3. Stories are dispatched to coders
+4. Coders plan, code, test
+5. Architect reviews PRs, requests changes if needed
+6. Approved PRs merge 
+
+### Demo mode (UAT without leaving the dashboard)
+
+Demo mode runs your application so you can interact with it. It builds inside the dev container, starts the app, provides a URL, shows logs, and detects when the demo is outdated. 
+
+There are explicit controls (start/stop/restart/rebuild), and the docs even call out common pitfalls like binding to `0.0.0.0` instead of `127.0.0.1`. 
+
+### Hotfix mode
+
+Hotfix runs on a dedicated coder and does not block the main queue. 
+
+### Maintenance mode
+
+Maintenance runs between specs to manage technical debt: deleting merged branches, cleaning stale artifacts, syncing knowledge, scanning TODOs, checking doc links, etc. 
+
+### Airplane mode (offline)
+
+Airplane mode replaces GitHub and external LLM APIs with local equivalents: Gitea + Ollama, and provides a `--sync` path back to GitHub. 
+
+This is also a nice proof that Maestro is built around workflow infrastructure, not around one specific model API.
+
+---
+
+## What happens when things go wrong? (Because they will.)
+
+Maestro assumes real-world failure: API timeouts, flaky networks, tool errors, restarts.
+
+Two examples of “software doing software things”:
+
+### 1) Suspend and resume on service outages
+
+Agents can enter a **SUSPEND** state when retries are exhausted due to external service unavailability (LLM APIs, network failures). In suspend:
+
+* State is preserved (no data loss)
+* The orchestrator polls APIs and restores agents when everything is healthy
+* There’s a timeout path to ERROR for a full recycle 
+
+### 2) Persistence and crash recovery
+
+If Maestro crashes, stories, states, tool use, messages, and progress are persisted in SQLite and resume on restart. 
+
+That’s the difference between “agent session” and “engineering system.”
+
+---
+
+## Language agnostic by design (and ready for “packs” later)
+
+Maestro’s core loop is language-agnostic because it primarily relies on:
+
+* Dockerized execution environments
+* A predictable set of build/test/lint/run targets (commonly driven via a Makefile)
+* Repository-level workflows (branches, PRs, merges)
+
+Even in airplane mode, the key requirements are Docker and Ollama; the workflow spine stays the same. 
+
+Over time, Maestro can add language/platform “packs” that include optimizations (templates, conventions, toolchains, best practices). But the base system doesn’t need to be rewritten for every stack.
+
+---
+
+## Getting started
+
+The quickstart is intentionally boring:
+
+1. Install Maestro (Homebrew or release)
+2. Export your model keys (and GitHub token)
+3. Run `maestro`
+4. Open the web UI and start an interview or upload requirements 
+
+From there, Maestro guides you through the workflow.
+
+---
+
+## Why it’s worth trying
+
+Maestro isn’t trying to be the flashiest AI demo. It’s trying to be the tool you can come back to tomorrow, next week, and next month—on the same repo—without everything falling apart.
+
+If you’re the kind of builder who wants:
+
+* speed **and** engineering discipline
+* parallel work **and** coordination
+* autonomy **and** safety
+* AI productivity **without** turning you into a full-time reviewer
+
+…then Maestro is designed for you.
+
+---
+
+### Appendix: a few concrete examples of “team structure beats lone wolf”
+
+These aren’t hypotheticals; they’re the kinds of situations Maestro’s workflow is built to handle.
+
+1. **Two stories touch the same area of code.**
+   Without coordination: merge conflicts, duplicated work, drift.
+   With Maestro: dependency graph + dispatch, plus Architect-controlled merges. 
+
+2. **A coder is unsure how a pattern works.**
+   Without workflow: it guesses, and you discover it later.
+   With Maestro: coder asks Architect; Architect answers with repo/knowledge context. 
+
+3. **An urgent production issue appears mid-flight.**
+   Without structure: you interrupt everything.
+   With Maestro: hotfix lane + dedicated coder + Architect validation. 
+
+4. **A project has conventions that must stay consistent.**
+   Without memory: each story re-learns them.
+   With Maestro: knowledge परिसistency via `.maestro/knowledge.dot` + packs. 
