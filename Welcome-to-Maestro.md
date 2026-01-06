@@ -120,8 +120,6 @@ Maestro is meant to be used from the **dashboard** (not a CLI chat loop). The UI
 * Inspect logs and metrics
 * Cancel/restart runs when needed 
 
-**Suggested screenshots (from your current UI):**
-
 * ![Maestro dashboard](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/main.png) (overview + agent status)
 
 * `![Agent Info](images/agent-info.png)` (agent modal)
@@ -189,6 +187,8 @@ A few details worth calling out:
 ---
 
 ## The cast: what each role does (in more detail)
+
+![Agent status](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/agent_status.png) 
 
 ### PM (Product Manager): requirements in, clarity out
 
