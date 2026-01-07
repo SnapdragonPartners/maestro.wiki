@@ -104,7 +104,7 @@ Those are software guarantees, not prompt wishes.
 
 ### You might not want Maestro if…
 
-* You only want hands-on, interactive prototyping and you enjoy steering every line.
+* You want hands-on, interactive prototyping and you enjoy steering and reviewing in real time.
 * You want maximum configurability over workflow. Maestro is intentionally opinionated in the service of reliability.
 
 ---
@@ -120,7 +120,7 @@ Maestro is meant to be used from the **dashboard** (not a CLI chat loop). The UI
 * Inspect logs and metrics
 * Cancel/restart runs when needed 
 
-![Maestro dashboard](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/main.png) (overview + agent status)
+![Maestro dashboard](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/main.png)
 
 ---
 
