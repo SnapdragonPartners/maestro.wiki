@@ -1,4 +1,4 @@
-# Make Things With Maestro
+## Make Things With Maestro
 
 Maestro is a tool for building production quality apps with AI-based speed and efficiency. More precisely, it's a **highly-opinionated multi-agent orchestration tool for app development** that emulates the workflow of high-functioning human development teams using lots of AI agents.
 
