@@ -379,7 +379,7 @@ The canonical loop is:
 
 ![Demo mode](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/demo_mode.png)
 
-Demo mode runs your application so you can interact with it. It builds inside the dev container, starts the app, provides a URL, shows logs, and detects when the demo is outdated. 
+Demo mode runs your application so you can interact with it. It builds inside the dev container, starts the app, provides a URL, shows logs, and detects when the demo is outdated. (It also includes Docker Compose support for required services like databases.)
 
 There are explicit controls (start/stop/restart/rebuild), and the docs even call out common pitfalls like binding to `0.0.0.0` instead of `127.0.0.1`. 
 
