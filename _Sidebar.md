@@ -5,6 +5,6 @@
 
 ## Subsystems
 - [Forges](File-System-and-Git-Workflow)
-- [Knowledge Graph](subsystems/Knowledge-Graph)
-- [LLM Abstraction](subsystems/LLM-Abstraction-and-API-Implementation)
-- [MCP Tools](subsystems/MCP-Tools-Implementation)
+- [Knowledge Graph](Knowledge-Graph)
+- [LLM Abstraction](LLM-Abstraction-and-API-Implementation)
+- [MCP Tools](MCP-Tools-Implementation)
