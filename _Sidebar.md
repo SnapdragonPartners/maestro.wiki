@@ -1,3 +1,5 @@
+[![Maestro](images/maestro_logo_small.png)](Home)
+
 ## Overview
 - [Overview](Home)
 
