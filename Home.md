@@ -120,7 +120,7 @@ Maestro is meant to be used from the **dashboard** (not a CLI chat loop). The UI
 * Inspect logs and metrics
 * Cancel/restart runs when needed 
 
-![Maestro dashboard](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/main.png)
+![Maestro dashboard](images/main.png)
 
 ---
 
@@ -183,13 +183,13 @@ A few details worth calling out:
 
 ## The cast: what each role does (in more detail)
 
-![Agent status](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/agent_status.png) 
+![Agent status](images/agent_status.png) 
 
 ### PM (Product Manager): requirements in, clarity out
 
 The PM is the user-facing interface. It gathers requirements through an interview, generates a requirements/spec document, lets you preview it, then submits it to the Architect for review. 
 
-![Requirements](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/requirements.png) 
+![Requirements](images/requirements.png) 
 
 A key detail: the PM has an explicit state machine, including a preview step so you can see what’s about to be submitted. 
 
@@ -204,7 +204,7 @@ In practice, this is where Maestro starts to feel different than “chat with a 
 
 The Architect is the **singleton** that makes Maestro behave like an actual team instead of a pile of concurrent code generators.
 
-![Stories](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/stories.png)
+![Stories](images/stories.png)
 
 Architect responsibilities include:
 
@@ -377,7 +377,7 @@ The canonical loop is:
 
 ### Demo mode (UAT without leaving the dashboard)
 
-![Demo mode](https://raw.githubusercontent.com/SnapdragonPartners/maestro/main/docs/screenshots/demo_mode.png)
+![Demo mode](images/demo_mode.png)
 
 Demo mode runs your application so you can interact with it. It builds inside the dev container, starts the app, provides a URL, shows logs, and detects when the demo is outdated. (It also includes Docker Compose support for required services like databases.)
 
