@@ -463,7 +463,7 @@ If you’re the kind of builder who wants:
 
 ---
 
-### Appendix: a few concrete examples of “team structure beats lone wolf”
+### Appendix A: a few concrete examples of “team structure beats lone wolf”
 
 These aren’t hypotheticals; they’re the kinds of situations Maestro’s workflow is built to handle.
 
@@ -482,3 +482,17 @@ These aren’t hypotheticals; they’re the kinds of situations Maestro’s work
 4. **A project has conventions that must stay consistent.**
    Without memory: each story re-learns them.
    With Maestro: knowledge परिसistency via `.maestro/knowledge.dot` + packs. 
+
+---
+
+### Appendix B: a few best practices
+
+Some choices that will make Maestro work better (and other AI agents, too):
+
+1. **Use a compiled language when possible** 
+   Whether it's go, c++, rust, or java, compilers take a lot of grunt work off the model.
+   This makes development, debugging, and refactors cheaper and easier. Who wants to deal with syntax errors at runtime?
+
+2. **Use heterogeneous models from multiple providers**
+   Different models have different training and optimization. 
+   Empirically, having a truly distinct model do code review catches 90% more errors than just using the same one with a different prompt.
