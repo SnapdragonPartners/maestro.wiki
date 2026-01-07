@@ -1,6 +1,6 @@
 # Welcome to Maestro
 
-Maestro is a tool for building production quality apps with AI-based speed and efficiency. More precisely, it's a **highly-opinionated multi-agent orchestration tool for app development** that emulates the workflow of high-functioning human development teams using AI agents.
+Maestro is a tool for building production quality apps with AI-based speed and efficiency. More precisely, it's a **highly-opinionated multi-agent orchestration tool for app development** that emulates the workflow of high-functioning human development teams using lots of AI agents.
 
 With Maestro, you describe what you want in an interview (or upload a requirements doc). Maestro turns that into requirements and then an engineering plan, runs parallel implementation work in isolated containers, enforces reviews and tests, and keeps a durable record of what happened so the next change doesn’t start from zero. 
 
