@@ -40,6 +40,8 @@ Maestro’s answer is: don’t fight those dynamics with more prompting. **Chang
 
 ### Maestro emulates the parts of a real team that matter
 
+![Your team](images/agents.png)
+
 Maestro splits responsibility across roles:
 
 * A **PM** (Product Manager) to gather and refine requirements with you.
