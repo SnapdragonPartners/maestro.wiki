@@ -3,6 +3,7 @@
 ## Overview
 - [Overview](Home)
 - [Configuration](Config)
+- [CLI Reference](CLI)
 
 ## Subsystems
 - [Forges](File-System-and-Git-Workflow)
