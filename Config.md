@@ -92,6 +92,44 @@ Settings for AI agents including model selection and concurrency.
 | `gemini-2.5-flash` | Google | 1M | Large context |
 | `gemini-3-pro-preview` | Google | 1M | Best for architecture |
 
+#### Claude Code Mode
+
+The `coder_mode` setting controls how coder agents execute their work. There are two modes:
+
+| Mode | Description |
+|------|-------------|
+| `standard` | Default mode. Coder agents use Maestro's built-in LLM integration with tool calls for file operations, shell commands, etc. Works with any supported model provider. |
+| `claude-code` | Coder agents delegate to Claude Code (Anthropic's agentic coding tool) as a subprocess. Provides enhanced coding capabilities with Claude Code's specialized tooling. |
+
+**Enabling Claude Code Mode:**
+
+```json
+{
+  "agents": {
+    "coder_mode": "claude-code",
+    "coder_model": "claude-sonnet-4-5"
+  }
+}
+```
+
+**Requirements for Claude Code Mode:**
+
+- **Anthropic model required**: The `coder_model` must be a Claude model (e.g., `claude-sonnet-4-5`, `claude-opus-4-5`). Using a non-Anthropic model with `claude-code` mode will fail validation.
+- **Claude Code CLI**: The `claude` CLI must be installed and accessible in the system PATH.
+- **ANTHROPIC_API_KEY**: Must be set in environment or secrets file.
+
+**When to Use Claude Code Mode:**
+
+- Complex refactoring tasks that benefit from Claude Code's agentic capabilities
+- Projects where you want Claude Code's specialized file editing and shell execution
+- When you prefer Claude Code's approach to multi-file changes
+
+**When to Use Standard Mode:**
+
+- When using non-Anthropic models (GPT, Gemini, Ollama)
+- When you want consistent behavior across different model providers
+- For simpler tasks where Maestro's built-in tooling is sufficient
+
 #### `agents.airplane` - Airplane Mode Model Overrides
 
 Models to use when running in airplane mode (offline).
