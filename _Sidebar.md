@@ -2,6 +2,7 @@
 
 ## Overview
 - [Overview](Home)
+- [Configuration](Config)
 
 ## Subsystems
 - [Forges](File-System-and-Git-Workflow)
