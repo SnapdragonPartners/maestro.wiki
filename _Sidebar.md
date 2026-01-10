@@ -2,6 +2,7 @@
 
 ## Overview
 - [Overview](Home)
+- [Project Directory](Project-Directory)
 - [Configuration](Config)
 - [CLI Reference](CLI)
 
