@@ -13,8 +13,8 @@ projectDir/
 ├── coder-001/          # Coder agent workspace
 ├── coder-002/          # Coder agent workspace
 ├── pm-001/             # PM agent workspace
-├── hotfix-001/         # Hotfix agent workspace
-└── logs/               # Event logs
+└── hotfix-001/         # Hotfix agent workspace
+
 ```
 
 ## Hidden Directories (Disposable)
@@ -84,7 +84,7 @@ There are **two different** `.maestro/` directories to understand:
 | Location | Purpose | Disposable? |
 |----------|---------|-------------|
 | `projectDir/.maestro/` | Maestro operational data (config, database, logs) | Yes |
-| `projectDir/coder-001/.maestro/` | Project settings committed to the repo | **No** |
+| `projectDir/coder-001/.maestro/` | Project artifacts committed to the repo | **No** |
 
 The `.maestro/` directory **inside each repository clone** contains settings that are meant to be preserved and version-controlled:
 
@@ -151,7 +151,6 @@ Here's a fully populated project directory with 1 architect, 3 coders, 1 PM, and
 │   └── ...
 ├── hotfix-001                   # Hotfix coder workspace
 │   └── ...
-├── logs
 └── pm-001                       # PM workspace
     └── ...
 ```
